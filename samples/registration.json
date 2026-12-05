@@ -1,0 +1,22 @@
+{
+  "name": "New account registration",
+  "requirement": "As a new visitor, I want to create an account so that I can save my preferences.\n\nAcceptance criteria:\n- The sign-up form asks for username, email, date of birth and password. All fields are required.\n- Username must be 3 to 20 characters long and contain only letters, numbers and underscores. Usernames are unique, ignoring case.\n- Email must be in a valid format and must not already be registered.\n- The user must be at least 13 years old on the day they register.\n- Password must be at least 8 characters and contain at least one uppercase letter and one number.\n- On success, a verification email is sent and the user sees \"Check your inbox to verify your account\".",
+  "expected_cases": [
+    {"title": "Register with all valid details", "type": "Positive", "expected_result": "Account created, verification email sent, check your inbox message shown"},
+    {"title": "Submit with a required field empty", "type": "Negative", "expected_result": "Required field error, account not created"},
+    {"title": "Username already taken with different case", "type": "Negative", "expected_result": "Username rejected as already taken"},
+    {"title": "Username containing a hyphen or space", "type": "Negative", "expected_result": "Username rejected, only letters numbers underscores allowed"},
+    {"title": "Username of 2 characters rejected", "type": "Boundary", "expected_result": "Username length error"},
+    {"title": "Username of 3 and 20 characters accepted", "type": "Boundary", "expected_result": "Usernames at length limits accepted"},
+    {"title": "Username of 21 characters rejected", "type": "Boundary", "expected_result": "Username length error"},
+    {"title": "Invalid email format", "type": "Negative", "expected_result": "Email format error"},
+    {"title": "Email already registered", "type": "Negative", "expected_result": "Email rejected as already registered"},
+    {"title": "User turns 13 today", "type": "Boundary", "expected_result": "Registration allowed"},
+    {"title": "User turns 13 tomorrow", "type": "Boundary", "expected_result": "Registration rejected for being under 13"},
+    {"title": "Password of 7 characters rejected", "type": "Boundary", "expected_result": "Password length error"},
+    {"title": "Password without an uppercase letter", "type": "Negative", "expected_result": "Password rejected, uppercase required"},
+    {"title": "Password without a number", "type": "Negative", "expected_result": "Password rejected, number required"},
+    {"title": "Date of birth in the future", "type": "Edge", "expected_result": "Date of birth rejected"},
+    {"title": "Birthday on 29 February", "type": "Edge", "expected_result": "Age calculated correctly for leap-day birthday"}
+  ]
+}

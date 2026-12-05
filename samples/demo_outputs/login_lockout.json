@@ -1,0 +1,111 @@
+{
+  "requirement_summary": "Registered users sign in with email and password (8-64 characters). Five consecutive failures lock the account for 15 minutes; a successful login resets the counter; 'Remember me' keeps the user signed in for 30 days.",
+  "assumptions": [
+    "Invalid credentials show a generic error that does not reveal whether the email exists.",
+    "The failed-attempt counter is tracked per account, not per device.",
+    "Password length is validated on the login form before the credentials are checked."
+  ],
+  "clarifying_questions": [
+    "Does the 15-minute lockout restart if the user tries again while locked?",
+    "Is the email address matched case-insensitively?",
+    "Should leading or trailing spaces in the email be trimmed?"
+  ],
+  "test_cases": [
+    {
+      "id": "TC-001", "title": "Successful login with valid credentials", "type": "Positive", "priority": "High",
+      "preconditions": ["A registered account exists for user@example.com with password Passw0rd!"],
+      "steps": ["Open the login page", "Enter user@example.com in the Email field", "Enter Passw0rd! in the Password field", "Click Log in"],
+      "test_data": "Email: user@example.com, Password: Passw0rd!",
+      "expected_result": "The user is signed in and redirected to their account page.",
+      "requirement_ref": "Log in with email and password to access my account"
+    },
+    {
+      "id": "TC-002", "title": "Login fails with incorrect password", "type": "Negative", "priority": "High",
+      "preconditions": ["A registered account exists for user@example.com"],
+      "steps": ["Open the login page", "Enter user@example.com", "Enter WrongPass1", "Click Log in"],
+      "test_data": "Email: user@example.com, Password: WrongPass1",
+      "expected_result": "Login is rejected with an invalid credentials error and the user stays on the login page.",
+      "requirement_ref": "Failed login attempts"
+    },
+    {
+      "id": "TC-003", "title": "Login fails for an email that is not registered", "type": "Negative", "priority": "Medium",
+      "preconditions": ["No account exists for nobody@example.com"],
+      "steps": ["Open the login page", "Enter nobody@example.com", "Enter Passw0rd!", "Click Log in"],
+      "test_data": "Email: nobody@example.com, Password: Passw0rd!",
+      "expected_result": "Login is rejected with the same generic invalid credentials error.",
+      "requirement_ref": "Log in as a registered user"
+    },
+    {
+      "id": "TC-004", "title": "Both fields empty", "type": "Negative", "priority": "Medium",
+      "preconditions": [],
+      "steps": ["Open the login page", "Leave Email and Password empty", "Click Log in"],
+      "test_data": "N/A",
+      "expected_result": "Required-field errors are shown for Email and Password and no login is attempted.",
+      "requirement_ref": "Email and password are both required"
+    },
+    {
+      "id": "TC-005", "title": "Password shorter than 8 characters is rejected", "type": "Boundary", "priority": "Medium",
+      "preconditions": [],
+      "steps": ["Open the login page", "Enter user@example.com", "Enter a 7-character password Abc123!", "Click Log in"],
+      "test_data": "Password: Abc123! (7 characters)",
+      "expected_result": "A password length validation error is shown.",
+      "requirement_ref": "Password must be between 8 and 64 characters"
+    },
+    {
+      "id": "TC-006", "title": "Password of exactly 8 characters is accepted", "type": "Boundary", "priority": "Medium",
+      "preconditions": ["Account exists with the 8-character password Abcd123!"],
+      "steps": ["Open the login page", "Enter the account email", "Enter Abcd123!", "Click Log in"],
+      "test_data": "Password: Abcd123! (8 characters)",
+      "expected_result": "The user is signed in.",
+      "requirement_ref": "Password must be between 8 and 64 characters"
+    },
+    {
+      "id": "TC-007", "title": "Password of exactly 64 characters is accepted", "type": "Boundary", "priority": "Low",
+      "preconditions": ["Account exists with a 64-character password"],
+      "steps": ["Open the login page", "Enter the account email", "Enter the 64-character password", "Click Log in"],
+      "test_data": "Password: 'A1' followed by 62 'a' characters",
+      "expected_result": "The user is signed in.",
+      "requirement_ref": "Password must be between 8 and 64 characters"
+    },
+    {
+      "id": "TC-008", "title": "Account locks on the 5th consecutive failed attempt", "type": "Boundary", "priority": "High",
+      "preconditions": ["Account has 0 failed attempts"],
+      "steps": ["Enter a wrong password and click Log in 5 times in a row"],
+      "test_data": "Wrong password: WrongPass1",
+      "expected_result": "After the 5th failure the account is locked and a message says the account is temporarily locked.",
+      "requirement_ref": "After 5 consecutive failed login attempts, the account is locked for 15 minutes"
+    },
+    {
+      "id": "TC-009", "title": "Correct password is refused while account is locked", "type": "Negative", "priority": "High",
+      "preconditions": ["Account was locked less than 15 minutes ago"],
+      "steps": ["Open the login page", "Enter the correct email and password", "Click Log in"],
+      "test_data": "Correct credentials",
+      "expected_result": "Login is refused and the temporarily locked message is shown.",
+      "requirement_ref": "Account is locked for 15 minutes"
+    },
+    {
+      "id": "TC-010", "title": "Successful login resets the failed-attempt counter", "type": "Positive", "priority": "High",
+      "preconditions": ["Account has 4 consecutive failed attempts"],
+      "steps": ["Log in with the correct password", "Log out", "Enter a wrong password 4 times"],
+      "test_data": "Correct and wrong passwords",
+      "expected_result": "The first login succeeds and the account is still not locked after 4 further failures.",
+      "requirement_ref": "A successful login resets the failed-attempt counter"
+    },
+    {
+      "id": "TC-011", "title": "Remember me keeps the user signed in after restarting the browser", "type": "Positive", "priority": "Medium",
+      "preconditions": ["A registered account exists"],
+      "steps": ["Log in with 'Remember me' ticked", "Close the browser completely", "Reopen the browser and visit the site"],
+      "test_data": "Remember me: ticked",
+      "expected_result": "The user is still signed in.",
+      "requirement_ref": "If the user ticks Remember me, they stay signed in for 30 days"
+    },
+    {
+      "id": "TC-012", "title": "Email with leading and trailing spaces", "type": "Edge", "priority": "Low",
+      "preconditions": ["A registered account exists for user@example.com"],
+      "steps": ["Enter '  user@example.com  ' in the Email field", "Enter the correct password", "Click Log in"],
+      "test_data": "Email with surrounding spaces",
+      "expected_result": "Spaces are ignored and the user is signed in (see clarifying question).",
+      "requirement_ref": "Log in with my email"
+    }
+  ]
+}

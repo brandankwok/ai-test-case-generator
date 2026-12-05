@@ -1,0 +1,20 @@
+{
+  "name": "User login with account lockout",
+  "requirement": "As a registered user, I want to log in with my email and password so that I can access my account.\n\nAcceptance criteria:\n- Email and password are both required.\n- The password must be between 8 and 64 characters.\n- After 5 consecutive failed login attempts, the account is locked for 15 minutes and the user sees a message saying the account is temporarily locked.\n- A successful login resets the failed-attempt counter.\n- If the user ticks \"Remember me\", they stay signed in for 30 days; otherwise the session ends when the browser is closed.",
+  "expected_cases": [
+    {"title": "Log in with valid email and password", "type": "Positive", "expected_result": "User is signed in and taken to their account"},
+    {"title": "Log in with wrong password", "type": "Negative", "expected_result": "Login rejected with an invalid credentials error"},
+    {"title": "Log in with unregistered email", "type": "Negative", "expected_result": "Login rejected with an invalid credentials error"},
+    {"title": "Submit with empty email", "type": "Negative", "expected_result": "Email required validation error, no login"},
+    {"title": "Submit with empty password", "type": "Negative", "expected_result": "Password required validation error, no login"},
+    {"title": "Password of 7 characters is rejected", "type": "Boundary", "expected_result": "Password length validation error"},
+    {"title": "Password of exactly 8 characters is accepted", "type": "Boundary", "expected_result": "Login succeeds with correct 8 character password"},
+    {"title": "Password of 65 characters is rejected", "type": "Boundary", "expected_result": "Password length validation error"},
+    {"title": "Account locks after 5 consecutive failed attempts", "type": "Boundary", "expected_result": "Account locked for 15 minutes with temporarily locked message"},
+    {"title": "4 failed attempts then correct password succeeds", "type": "Boundary", "expected_result": "User logs in, account not locked, counter reset"},
+    {"title": "Correct password rejected while account is locked", "type": "Negative", "expected_result": "Login refused with locked message during the 15 minutes"},
+    {"title": "Login allowed again after 15 minute lockout expires", "type": "Edge", "expected_result": "User can log in after lockout period ends"},
+    {"title": "Remember me keeps user signed in after browser restart", "type": "Positive", "expected_result": "Session persists for 30 days"},
+    {"title": "Without remember me, session ends when browser closes", "type": "Positive", "expected_result": "User signed out after closing browser"}
+  ]
+}

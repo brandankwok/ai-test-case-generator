@@ -1,0 +1,16 @@
+# Secrets: never upload API keys
+.env
+.streamlit/secrets.toml
+
+# Python temporary files
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Generated evaluation output (re-create with: python evaluate.py)
+reports/
+
+# Local editor / assistant settings
+.claude/
+.vscode/
+.idea/

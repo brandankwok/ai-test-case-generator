@@ -1,0 +1,20 @@
+{
+  "name": "Promo code at checkout",
+  "requirement": "As a shopper, I want to apply a promo code at checkout so that I get a discount on my order.\n\nAcceptance criteria:\n- Only one promo code can be applied per order.\n- Codes are 6 to 12 alphanumeric characters and are not case-sensitive.\n- A valid code applies a percentage discount (between 1% and 50%) to the order subtotal before tax.\n- Each code has an expiry date. Expired codes are rejected with the message \"This code has expired\".\n- Some codes require a minimum subtotal. If the subtotal is below the minimum, the code is rejected and the message states the minimum amount.\n- Removing an applied code restores the original total.",
+  "expected_cases": [
+    {"title": "Apply a valid promo code", "type": "Positive", "expected_result": "Percentage discount applied to subtotal before tax"},
+    {"title": "Discount is calculated before tax", "type": "Positive", "expected_result": "Tax is calculated on the discounted subtotal"},
+    {"title": "Code entered in lowercase is accepted", "type": "Positive", "expected_result": "Code treated as case-insensitive and applied"},
+    {"title": "Apply an expired code", "type": "Negative", "expected_result": "Code rejected with 'This code has expired'"},
+    {"title": "Apply a code that does not exist", "type": "Negative", "expected_result": "Code rejected, total unchanged"},
+    {"title": "Code with special characters rejected", "type": "Negative", "expected_result": "Code rejected as invalid format"},
+    {"title": "Apply a second code when one is already applied", "type": "Negative", "expected_result": "Second code not applied, only one code per order"},
+    {"title": "Code of 5 characters rejected", "type": "Boundary", "expected_result": "Rejected as invalid length"},
+    {"title": "Code of 6 and 12 characters accepted", "type": "Boundary", "expected_result": "Valid codes at length limits are applied"},
+    {"title": "Code of 13 characters rejected", "type": "Boundary", "expected_result": "Rejected as invalid length"},
+    {"title": "Subtotal just below the minimum", "type": "Boundary", "expected_result": "Code rejected with message stating the minimum amount"},
+    {"title": "Subtotal exactly equal to the minimum", "type": "Boundary", "expected_result": "Code accepted and discount applied"},
+    {"title": "Code used on its expiry date", "type": "Edge", "expected_result": "Behaviour on the final valid day matches the defined expiry rule"},
+    {"title": "Remove an applied code", "type": "Positive", "expected_result": "Original total restored"}
+  ]
+}
